@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyber Blade</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+            color: white;
+            font-family: Arial;
+        }
+
+        #player {
+            width: 40px;
+            height: 40px;
+            background: cyan;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+        }
+
+        .enemy {
+            width: 40px;
+            height: 40px;
+            background: red;
+            position: absolute;
+            top: 0;
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 40px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<div id="gameOver">GAME OVER<br>Refresh to Play Again</div>
+<div id="player"></div>
+
+<script>
+    const player = document.getElementById("player");
+    const scoreText = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    let playerX = window.innerWidth / 2;
+    let score = 0;
+    let gameRunning = true;
+
+    // Move player
+    document.addEventListener("keydown", function(e) {
+        if (!gameRunning) return;
+
+        if (e.key === "ArrowLeft") {
+            playerX -= 20;
+        }
+        if (e.key === "ArrowRight") {
+            playerX += 20;
+        }
+
+        if (playerX < 0) playerX = 0;
+        if (playerX > window.innerWidth - 40)
+            playerX = window.innerWidth - 40;
+
+        player.style.left = playerX + "px";
+    });
+
+    // Create enemies
+    function createEnemy() {
+        if (!gameRunning) return;
+
+        const enemy = document.createElement("div");
+        enemy.classList.add("enemy");
+        enemy.style.left = Math.random() * (window.innerWidth - 40) + "px";
+        document.body.appendChild(enemy);
+
+        let enemyY = 0;
+
+        const fall = setInterval(() => {
+            if (!gameRunning) {
+                clearInterval(fall);
+                return;
+            }
+
+            enemyY += 5;
+            enemy.style.top = enemyY + "px";
+
+            // Collision detection
+            const playerRect = player.getBoundingClientRect();
+            const enemyRect = enemy.getBoundingClientRect();
+
+            if (
+                playerRect.left < enemyRect.right &&
+                playerRect.right > enemyRect.left &&
+                playerRect.top < enemyRect.bottom &&
+                playerRect.bottom > enemyRect.top
+            ) {
+                gameOver();
+            }
+
+            if (enemyY > window.innerHeight) {
+                enemy.remove();
+                clearInterval(fall);
+            }
+        }, 20);
+    }
+
+    function gameOver() {
+        gameRunning = false;
+        gameOverText.style.display = "block";
+    }
+
+    // Increase score
+    setInterval(() => {
+        if (gameRunning) {
+            score++;
+            scoreText.textContent = "Score: " + score;
+        }
+    }, 100);
+
+    // Spawn enemies
+    setInterval(createEnemy, 800);
+
+</script>
+
+</body>
+</html>
